@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Minijob/Minijob.vcxproj" Id="5fd792f9-2f5b-4f71-a3b3-e605f0342065" />
+</Solution>

@@ -1,0 +1,29 @@
+# Visual Studio temporary files
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Build output directories
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+out/
+build/
+
+# Compiled binaries and intermediate files
+*.exe
+*.dll
+*.pdb
+*.obj
+*.pch
+*.ipch
+*.ilk
+*.idb
+*.tlog
+*.lastbuildstate
+
+# C++ module build artifacts
+*.ifc
+*.ifc.dt
