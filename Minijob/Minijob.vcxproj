@@ -150,6 +150,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MonteCarloJob.ixx" />
     <ClCompile Include="ResultStorage.ixx" />
+    <ClCompile Include="ThreadPool.ixx" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
