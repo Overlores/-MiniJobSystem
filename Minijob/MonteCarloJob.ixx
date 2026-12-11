@@ -31,7 +31,7 @@ public:
 		for (std::uint64_t i = 0; i < tests; ++i) {
 
 			double x = dist(generator);
-			double y = dist(generator);
+			double y = dist(generator); 
 
 			if ((x * x) + (y * y) <= 1)
 			{

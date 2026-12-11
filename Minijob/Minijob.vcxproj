@@ -143,6 +143,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BenchMark.ixx" />
+    <ClCompile Include="BenchmarkAnalysis.ixx" />
+    <ClCompile Include="BenchMarkRunner.ixx" />
+    <ClCompile Include="BenchmarkRunnerTests.ixx" />
+    <ClCompile Include="BenchmarkStatisticsTests.ixx" />
+    <ClCompile Include="BenchmarksTests.ixx" />
+    <ClCompile Include="BenchmarkTypes.ixx" />
     <ClCompile Include="FailJob.ixx" />
     <ClCompile Include="Job.ixx" />
     <ClCompile Include="JobSystem.ixx" />
@@ -151,6 +158,7 @@
     <ClCompile Include="MonteCarloJob.ixx" />
     <ClCompile Include="ResultStorage.ixx" />
     <ClCompile Include="ThreadPool.ixx" />
+    <ClCompile Include="ThreadPoolTests.ixx" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
