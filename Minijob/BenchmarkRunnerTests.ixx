@@ -4,6 +4,8 @@ import BenchmarkTypes;
 
 import BenchMarkRunner;
 
+import BenchMark;
+
 import std;
 
 
@@ -44,7 +46,7 @@ export int BenchTests2() {
 		}
 
 		std::set<std::pair<std::size_t, std::uint64_t>> expected;
-	
+
 
 		expected.insert({
 		{ 0, 100 },
@@ -87,9 +89,9 @@ export int BenchTests2() {
 				return 1;
 			}
 		}
-		
+
 		std::cout << "Test 3: Pass:)\n";
-		
+
 		for (const BenchMarkResult& it : result) {
 			if (!std::isfinite(it.times.count()) ||
 				it.times.count() <= 0)
@@ -114,6 +116,52 @@ export int BenchTests2() {
 			std::cout << "Test 5: Fail:(\n";
 			return 1;
 		}
+
+		try {
+			BenchMark bench;
+			BenchMarkConfig config;
+
+
+			config.tasks = 0;
+			config.threads = 0;
+			config.initialTests = 100000;
+
+			bench.Bench(config);
+
+			std::cout << "Test 6: Fail:(\n";
+			return 1;
+		}
+		catch (const std::invalid_argument&)
+		{
+			std::cout << "Test 6: Pass:)\n";
+		}
+			catch (...) {
+				std::cout << "Test 6 : Fail:(\n";
+				return 1;
+		}
+
+			try {
+				BenchMark bench;
+				BenchMarkConfig config;
+
+
+				config.tasks = 100;
+				config.threads = 4;
+				config.initialTests = 0;
+
+				bench.Bench(config);
+
+				std::cout << "Test 7: Fail:(\n";
+				return 1;
+			}
+			catch (const std::invalid_argument&)
+			{
+				std::cout << "Test 7: Pass:)\n";
+			}
+			catch (...) {
+				std::cout << "Test 7 : Fail:(\n";
+				return 1;
+			}
 
 	}
 	catch (const std::exception& exept) {

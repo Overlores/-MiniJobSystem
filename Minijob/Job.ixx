@@ -8,23 +8,21 @@ import JobTypes;
 
 export class Job {
 private:
-	std::uint64_t id;
-	inline static std::uint64_t counter = 0;
+	const std::uint64_t id;
+	inline static std::atomic<std::uint64_t> counter = 0;
 	JobStatus status;
 public:
-	explicit Job()
+	 Job() : id(++counter), status(JobStatus::Pending)
 	 {
-		counter++;
-		id = counter;
-		status = JobStatus::Pending;
+
 	};
-	 std::uint64_t getId() const {
+	 std::uint64_t getId() const noexcept{
 		 return id;
 	}
-	 JobStatus getStatus() const {
+	 JobStatus getStatus() const noexcept{
 		 return status;
 	 }
-	 void setStatus(JobStatus Status) {
+	 void setStatus(JobStatus Status) noexcept {
 		 status = Status;
 	 }
 	 virtual void execute() = 0;

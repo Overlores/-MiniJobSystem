@@ -404,6 +404,84 @@ std::chrono::duration<double>{ 3.0}, std::chrono::duration<double> {2.5} };
 		}
 	
 
+	 {
+		BenchmarkAnalyz analyz;
+
+
+
+		BenchMarkResult res1{ 0,{ 100,4,100000 }, std::chrono::duration<double>{2.0} };
+		BenchMarkResult res2{ 0,{ 100,4,100000 }, std::chrono::duration<double>{4.0} };
+		BenchMarkResult res3{ 0,{ 500,4,100000 }, std::chrono::duration<double>{8.0} };
+		BenchMarkResult res4{ 0,{ 500,4,100000 }, std::chrono::duration<double>{12.0} };
+
+		std::vector<BenchMarkResult> records{ res1, res2, res3, res4 };
+
+		
+		auto resultings = analyz.CalculateStatistics(records);
+
+		if (resultings.size() != 2)
+		{
+			std::cout << "Test 15: Fail:(\n";
+			return 1;
+		}
+
+		const auto& group1 = resultings[0];
+		const auto& group2 = resultings[1];
+
+		if (group1.config.tasks != 100 ||
+			group1.config.threads != 4 ||
+			group1.config.initialTests != 100000 ||
+			group1.measurements != 2 ||
+			group1.minTime.count() != 2.0 ||
+			group1.maxTime.count() != 4.0 ||
+			group1.averageTime.count() != 3.0)
+		{
+			std::cout << "Test 15: Fail:(\n";
+			return 1;
+		}
+
+		if (group2.config.tasks != 500 ||
+			group2.config.threads != 4 ||
+			group2.config.initialTests != 100000 ||
+			group2.measurements != 2 ||
+			group2.minTime.count() != 8.0 ||
+			group2.maxTime.count() != 12.0 ||
+			group2.averageTime.count() != 10.0)
+		{
+			std::cout << "Test 15: Fail:(\n";
+			return 1;
+		}
+
+
+		std::cout << "Test 15: PASS:)\n";
+
+	}
+
+	 try {
+		 BenchmarkAnalyz analyz;
+
+		 BenchMarkResult res{
+			 0,
+			 { 100, 4, 0 },
+			 std::chrono::duration<double>{2.0}
+		 };
+
+		 std::vector<BenchMarkResult> records{ res };
+
+		 analyz.CalculateStatistics(records);
+
+		 std::cout << "Test 16: Fail:(\n";
+		 return 1;
+	 }
+
+	 catch (const std::invalid_argument&) {
+		 std::cout << " Test 16: Pass:)\n";
+		 
+	 }
+	 catch (...) {
+		 std::cout << "Test 16: Fail:(\n";
+		 return 1;
+	 }
 
 	return 0;
 }

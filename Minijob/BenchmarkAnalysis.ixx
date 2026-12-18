@@ -43,12 +43,12 @@ public:
 	}
 
 	std::vector<BenchMarkStatistics> CalculateStatistics(const std::vector<BenchMarkResult>& statistic ) {
-		std::map<std::pair<std::size_t, std::uint64_t>, std::vector<std::chrono::duration<double>>> maps;
+		std::map<std::tuple<std::size_t,std::size_t, std::uint64_t>, std::vector<std::chrono::duration<double>>> maps;
 		std::vector<BenchMarkStatistics> cont;
 
 		if (std::empty(statistic))
 		{
-			throw std::invalid_argument("Fails:(");
+			throw std::invalid_argument("Benchmark results must not be empty:(");
 		}
 
 		
@@ -58,11 +58,12 @@ public:
 
 			if (it.times.count() <= 0 || 
 				!std::isfinite(it.times.count()) ||
-				it.bch.tasks != 100) {
-				throw std::invalid_argument("Fails:(");
+				it.bch.tasks == 0 || 
+				it.bch.initialTests == 0) {
+				throw std::invalid_argument("Invalid benchmark measurement data:(");
 			}
 
-			maps[{it.bch.threads, it.bch.initialTests}].push_back(it.times);
+			maps[{it.bch.tasks,it.bch.threads, it.bch.initialTests}].push_back(it.times);
 			
 		}
 
@@ -70,9 +71,9 @@ public:
 
 		for (const auto& it : maps) {
 			BenchMarkStatistics statics;
-			statics.config.threads = it.first.first;
-			statics.config.initialTests = it.first.second;
-			statics.config.tasks = 100;
+			statics.config.threads = std::get<1>(it.first);
+			statics.config.initialTests = std::get<2>(it.first);
+			statics.config.tasks = std::get<0>(it.first);;
 			statics.measurements = it.second.size();
 			statics.minTime = *std::min_element(it.second.begin(), it.second.end());
 			 statics.maxTime = *std::max_element(it.second.begin(), it.second.end());
@@ -99,7 +100,7 @@ public:
 	{
 
 		if (sequential.measurements == 0 || parallel.measurements == 0) {
-			throw std::invalid_argument("Fails:(");
+			throw std::invalid_argument("Measurement count must be greater than zero:(");
 		}
 
 		BenchMarkResult res1;
@@ -116,5 +117,16 @@ public:
 	}
 
 	
-
+	 std::map<std::pair<std::size_t, std::uint64_t>, BenchMarkStatistics> BenchSequentialMap(const std::vector<BenchMarkStatistics>& results) const {
+		std::map<std::pair<std::size_t, std::uint64_t>, BenchMarkStatistics> mapis;
+		for (const auto& it : results) {
+			if (it.config.threads == 0) {
+				
+				mapis.insert({
+				{ it.config.tasks, it.config.initialTests },
+					it });
+			}
+		}
+		return mapis;
+	}
 };

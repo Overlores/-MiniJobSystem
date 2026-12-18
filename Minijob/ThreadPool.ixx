@@ -12,12 +12,13 @@ export class ThreadPool {
 private:
     std::size_t activeJobs = 0;
     std::mutex mtx;
+    std::mutex stopMtx;
     std::condition_variable cv;
     std::queue<std::unique_ptr<Job>> jobs;
     ResultStorage rs;
     bool stopping = false;
     bool critical = false;
-    bool simulateCriticalError = false;
+    const bool simulateCriticalError = false;
     std::condition_variable doneCv;
     std::vector<std::jthread> workers;
 
@@ -97,8 +98,6 @@ private:
                 handleCriticalError();
                 return;
             }
-
-
                 {
                     std::lock_guard<std::mutex> lock(mtx);
                     activeJobs--;
@@ -107,9 +106,6 @@ private:
                     }
 
                 }
-
-                
-            
         }
     }
 
@@ -120,7 +116,7 @@ public:
 	explicit ThreadPool(std::size_t threadcount, bool criticals = false) : simulateCriticalError(criticals){
         if (threadcount == 0)
         {
-            throw std::invalid_argument("Ошибка:(");
+            throw std::invalid_argument("Thread count must be greater than zero:(");
         }
         workers.reserve(threadcount);
         
@@ -144,13 +140,13 @@ public:
 
     void addJob(std::unique_ptr<Job> ptr) {
         if (!ptr) {
-            throw std::invalid_argument( "Ошибка:");
+            throw std::invalid_argument( "Job pointer must not be null");
         }
 
         {
             std::lock_guard<std::mutex> lock(mtx);
             if (stopping) {
-                throw std::runtime_error("Error");
+                throw std::runtime_error("Thread pool is stopping or stopped");
             }
             jobs.push(std::move(ptr));
            
@@ -166,7 +162,7 @@ public:
             std::unique_lock<std::mutex> lock(mtx);
 
             doneCv.wait(lock, [this]() {
-                return jobs.empty() && activeJobs == 0 || critical;
+                return (jobs.empty() && activeJobs == 0) || (critical);
                 });
             if (critical) {
                 return false;
@@ -175,42 +171,46 @@ public:
         return true;
     }
     
-    void stopPool() {
-        {
+        void stopPool() {
             {
-                std::unique_lock<std::mutex> lock(mtx);
-                stopping = true;
-            }
-            if (!waitAll()) {
-
-                std::lock_guard<std::mutex> lock(mtx);
-                while (!jobs.empty()) {
-
-                    jobs.pop();
-                }
-
-
-            }
-
-            {
-                std::unique_lock<std::mutex> lock(mtx);
-                for (auto& it : workers)
+                std::lock_guard<std::mutex> stoplock(stopMtx);
                 {
-                    it.request_stop();
+                    std::unique_lock<std::mutex> lock(mtx);
+                    stopping = true;
                 }
-            }
-            cv.notify_all();
-            
-            for (auto& it : workers)
-            {
-                if (it.joinable()) {
-                    it.join();
+                if (!waitAll()) {
+
+                    std::lock_guard<std::mutex> lock(mtx);
+                    while (!jobs.empty()) {
+
+                        jobs.pop();
+                    }
+
+
+                }
+
+                {
+                    std::unique_lock<std::mutex> lock(mtx);
+                    for (auto& it : workers)
+                    {
+                        it.request_stop();
+                    }
+                }
+                cv.notify_all();
+
+                
+                   
+                    for (auto& it : workers)
+                    {
+                        if (it.joinable()) {
+                            it.join();
+                        }
+
                     }
                 
             }
         }
-    }
-
+    
     std::vector<JobRecord> getResults() {
         return rs.getResults();
      }

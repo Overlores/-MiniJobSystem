@@ -9,7 +9,7 @@ import JobTypes;
 
 export class MonteCarloJob : public Job {
 private:
-	std::uint64_t tests;
+	const std::uint64_t tests;
 	double result = 0;
 public:
 	explicit MonteCarloJob(std::uint64_t tests)
@@ -30,8 +30,8 @@ public:
 
 		for (std::uint64_t i = 0; i < tests; ++i) {
 
-			double x = dist(generator);
-			double y = dist(generator); 
+			const double x = dist(generator);
+			const double y = dist(generator); 
 
 			if ((x * x) + (y * y) <= 1)
 			{
@@ -42,7 +42,7 @@ public:
 		result = 4 * (insideCount / static_cast<double>(tests));
 	}
 
-	JobType getType() const override
+	JobType getType() const noexcept override 
 	{
 		return JobType::MonteCarlo;
 	}

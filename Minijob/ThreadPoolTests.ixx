@@ -456,5 +456,135 @@ export int RunThreadsTests() {
 	}
 	std::cout << "Test 10: PASS:)\n";
 
+	{
+		ThreadPool pools(4);
+		for (std::size_t it = 0; it < 100;it++) {
+			pools.addJob(std::make_unique<MonteCarloJob>(100000));
+		}
+		std::jthread jt1([&pools]() {
+			pools.stopPool();
+			});
+		std::jthread jt2([&pools]() {
+			pools.stopPool();
+			});
+		jt1.join();
+		jt2.join();
+
+		auto results = pools.getResults();
+		if (results.size() != 100) {
+			std::cout << "Test 11: Fail:(\n";
+			return 1;
+		}
+		for (const auto& it : results) {
+			if (it.status != JobStatus::Completed) {
+				std::cout << "Test 11: Fails:(\n";
+				return 1;
+			}
+
+			if (!it.result.has_value()) {
+				std::cout << "Test 11: Fail:(\n";
+				return 1;
+			}
+
+		}
+
+		std::cout << "Test 11: Pass:)\n";
+
+	}
+	{
+		ThreadPool pools(4);
+		try {
+			ThreadPool pools(4);
+			pools.addJob(nullptr);
+			std::cout << "Test 12: Fail:(\n";
+			return 1;
+		}
+		catch (const std::invalid_argument&) {
+
+
+		}
+		catch (...) {
+			std::cout << "Test 12: Fail:(\n";
+			return 1;
+		}
+
+		pools.addJob(std::make_unique<MonteCarloJob>(100000));
+
+		if (!pools.waitAll()) {
+			std::cout << "Test 12: Fail:(\n";
+			return 1;
+		}
+
+		auto result = pools.getResults();
+
+		if (result.size() != 1) {
+			std::cout << "Test 12: Fail:(\n";
+			return 1;
+		}
+
+		for (const auto& it : result) {
+			if (it.status != JobStatus::Completed) {
+				std::cout << "Test 12: Fail:(\n";
+				return 1;
+			}
+
+			if (!it.result.has_value()) {
+				std::cout << "Test 12: Fail:(\n";
+				return 1;
+			}
+		}
+
+		std::cout << "Test 12: Pass:)\n";
+		
+		{
+			try {
+				ThreadPool pools(4);
+				pools.addJob(std::make_unique<MonteCarloJob>(100000));
+
+				pools.stopPool();
+				pools.stopPool();
+				pools.stopPool();
+
+				if (!pools.waitAll()) {
+					std::cout << "Test 13: Fail\n";
+					return 1;
+				}
+
+				auto result = pools.getResults();
+
+				if (result.size() != 1) {
+					std::cout << "Test 13: Fail:(\n";
+					return 1;
+				}
+
+				for (const auto& it : result) {
+					if (it.status != JobStatus::Completed) {
+						std::cout << "Test 13: Fail:(\n";
+						return 1;
+					}
+
+					if (!it.result.has_value()){
+				
+						std::cout << "Test 13: Fail:(\n";
+						return 1;
+					}
+				}
+
+				std::cout << "Test 13: PASS:)\n";
+
+			}
+			catch (const std::runtime_error&) {
+				std::cout << "Test 13: Fail:(\n";
+				return 1;
+			}
+			catch (...) {
+				std::cout << "Test 13: Fail:(\n";
+				return 1;
+			}
+		}
+	}
+
+	
+
 	return 0;
 }

@@ -12,7 +12,7 @@ import BenchmarkAnalysis;
 export std::vector<BenchMarkResult> results(std::size_t replays) {
 
 	if (replays == 0 ) {
-		throw std::invalid_argument("Значение не может быть нулевым:(\n");
+		throw std::invalid_argument("Repeat count must be greater than zero:(\n");
 	}
 
 	constexpr std::array<std::size_t, 9> ar1{0,1,2,4,6,12,16,24,48};
@@ -43,34 +43,74 @@ export std::vector<BenchMarkResult> results(std::size_t replays) {
 
 }
 
-export void RunBenchmark(std::size_t replays) {
+export void PrintBenchmarkResults(const std::vector<BenchMarkStatistics>& statistics) {
+	BenchmarkAnalyz analyzi;
+	const auto maping = analyzi.BenchSequentialMap(statistics);
+	
+	
+
+	for (const BenchMarkStatistics& it : statistics) {
+
+		std::cout << "Tasks configuration: " << it.config.tasks << " | Size Threads: " << it.config.threads;
+		std::cout << " | Initial Tests: " << it.config.initialTests << " | Measurements: " << it.measurements;
+		std::cout << " | Min time: " << it.minTime.count() << "sec" << " | Max time: " << it.maxTime.count() << "sec" << " | Average time: " << it.averageTime.count() << "sec";
+
+		if (it.config.threads != 0) {
+			auto results = analyzi.TaskCalculation(
+				maping.at({ it.config.tasks, it.config.initialTests }), it);
+			std::cout << " | Results S: " << results.S << " | Results E: " << results.E << "%" << '\n';
+
+		}
+		else {
+			std::cout << " | Results S: N/A | Results E: N/A " << '\n';
+		}
+	}
+
+}
+
+export std::vector<BenchMarkStatistics> RunBenchmark(std::size_t replays) {
 	std::vector<BenchMarkResult> contain;
 	contain = results(replays);
 	BenchmarkAnalyz analyzi;
 	auto result = analyzi.CalculateStatistics(contain);
-
-	std::map<std::uint64_t, BenchMarkStatistics> maping;
-	for (const BenchMarkStatistics& it : result) {
-		if (it.config.threads == 0) {
-			maping.insert({ it.config.initialTests, it });
-		}
+	PrintBenchmarkResults(result);
+		return result;
 	}
-		for (const BenchMarkStatistics& it : result) {
 
-			std::cout << "Tasks configuration: " << it.config.tasks << " | Size Threads: " << it.config.threads;
-			std::cout << " | Initial Tests: " << it.config.initialTests << " | Measurements: " << it.measurements;
-			std::cout << " | Min time: " << it.minTime.count() << "sec" << " | Max time: " << it.maxTime.count() << "sec" << " | Average time: " << it.averageTime.count() << "sec";
 
-				if (it.config.threads != 0) {
-					auto results = analyzi.TaskCalculation(maping.at(it.config.initialTests), it);
-				std::cout << " | Results S: " << results.S << " | Results E: " << results.E << "%" << '\n';
-
-				}
-				else {
-					std::cout << " | Results S: N/A | Results E: N/A " << '\n';
-				}
-			}
-		
+export std::vector<BenchMarkStatistics> RunCustomBenchmark(const BenchMarkConfig& config , std::size_t replays){
+	if (config.tasks == 0 ||
+		config.initialTests == 0 ||
+		config.threads == 0 ||
+		replays == 0)
+	 {
+		throw std::invalid_argument("All benchmark parameters must be greater than zero:(");
 		}
 	
-		
+	std::vector<BenchMarkResult> resultosi;
+	BenchMark bemark;
+	BenchMarkConfig beconfig = config;
+	beconfig.threads = 0;
+	if (replays > resultosi.max_size() / 2) {
+		throw std::length_error("Too many benchmark repetitions:(");
+	}
+
+	
+	resultosi.reserve(replays * 2);
+
+	for (std::size_t st = 0; st < replays; st++) {
+		resultosi.push_back(bemark.Bench(beconfig));
+	}
+	
+	for (std::size_t st = 0; st < replays; st++) {
+		resultosi.push_back(bemark.Bench(config));
+	}
+
+	BenchmarkAnalyz analyz;
+	auto result = analyz.CalculateStatistics(resultosi);
+	PrintBenchmarkResults(result);
+	return result;
+
+	}
+
+	

@@ -143,18 +143,24 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BectStorageTest.ixx" />
     <ClCompile Include="BenchMark.ixx" />
     <ClCompile Include="BenchmarkAnalysis.ixx" />
+    <ClCompile Include="BenchmarkExporter.ixx" />
+    <ClCompile Include="BenchmarkExporterTest.ixx" />
     <ClCompile Include="BenchMarkRunner.ixx" />
     <ClCompile Include="BenchmarkRunnerTests.ixx" />
     <ClCompile Include="BenchmarkStatisticsTests.ixx" />
     <ClCompile Include="BenchmarksTests.ixx" />
+    <ClCompile Include="BenchMarkStore.ixx" />
     <ClCompile Include="BenchmarkTypes.ixx" />
     <ClCompile Include="FailJob.ixx" />
     <ClCompile Include="Job.ixx" />
     <ClCompile Include="JobSystem.ixx" />
+    <ClCompile Include="JobTest.ixx" />
     <ClCompile Include="JobTypes.ixx" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Menu.ixx" />
     <ClCompile Include="MonteCarloJob.ixx" />
     <ClCompile Include="ResultStorage.ixx" />
     <ClCompile Include="ThreadPool.ixx" />

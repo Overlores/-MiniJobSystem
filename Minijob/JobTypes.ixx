@@ -18,7 +18,8 @@ export enum class JobType : std::uint8_t {
 	Sorting,
 	PrimeNumbers,
 	Sum,
-	Testing
+	Testing,
+	Unknown
 };
 
 export struct JobRecord {
@@ -26,6 +27,6 @@ export struct JobRecord {
 	std::optional<JobResult> result;
 	std::string errorMessage;
 	std::chrono::duration<double> executionTime{ 0.0 };
-	JobType type = JobType::MonteCarlo;
+	JobType type = JobType::Unknown;
 	JobStatus status = JobStatus::Pending;
 };

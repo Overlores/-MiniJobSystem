@@ -38,7 +38,7 @@ private:
 	};
 
 
-	BenchMarkResult	runParallel(const BenchMarkConfig& config) {
+	BenchMarkResult	runParallel(const BenchMarkConfig& config)  {
 
 		BenchMarkResult results;
 		results.bch = config;
@@ -52,24 +52,24 @@ private:
 		}
 
 		if (!pools.waitAll()) {
-			throw std::runtime_error("Fail:(");
+			throw std::runtime_error("Thread pool encountered a critical error:(");
 		}
 
 		const auto records = pools.getResults();
 
 		if (std::size(records) != config.tasks)
 		{
-			throw std::runtime_error("Fail:(");
+			throw std::runtime_error("Unexpected number of job results:(");
 		}
 
 		for (auto& it : records) {
 
 			if (it.status != JobStatus::Completed) {
-				throw std::runtime_error("Fail:(");
+				throw std::runtime_error("Job did not complete successfully:(");
 			}
 
 			if (!it.result.has_value()) {
-				throw std::runtime_error("Fail:(");
+				throw std::runtime_error("	Job result is missing:(");
 			}
 			double sit = std::get<double>(it.result.value());
 			results.sum += sit;
@@ -86,6 +86,16 @@ private:
 public:
 
 	BenchMarkResult Bench(const BenchMarkConfig& config) {
+
+		if (config.tasks == 0 ) {
+			throw std::invalid_argument("Task count must be greater than zero:(\n");
+		}
+
+		if (config.initialTests == 0) {
+			throw std::invalid_argument(
+				"Trial count must be greater than zero");
+		}
+
 		if (config.threads == 0) {
 
 			return runSequential(config);

@@ -28,3 +28,8 @@ build/
 *.ifc
 *.ifc.dt
 .vs_old/
+
+# Generated benchmark files
+benchmark.csv
+benchmark_test.csv
+benchmarker_test.csv
